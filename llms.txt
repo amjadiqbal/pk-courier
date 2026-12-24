@@ -1,0 +1,20 @@
+# pk-courier
+
+> Unofficial Rust client for Pakistani couriers (TCS, Leopards, PostEx, Trax): booking, tracking, labels, cities, rates, COD reports, cancellation, one status model, test fake, optional Laravel Rust integration. Beta: TCS from the official guide; others from open-source integrations.
+
+- Crate: https://crates.io/crates/pk-courier
+- Docs: https://docs.rs/pk-courier
+- Repo: https://github.com/amjadiqbal/pk-courier
+
+## Key API
+- `trait Courier`: `book`, `book_bulk`, `track`, `track_many`, `label`, `cancel`, `cities`, `rate`, `cod_report`, `capabilities`, `kind`.
+- Clients: `tcs::Client`, `leopards::Client`, `postex::Client`, `trax::Client`, `AnyCourier`, `fake::FakeCourier`.
+- Types: `BookingRequest::new(order_ref, Contact, Parcel, Paisa)`, `Booking`, `Tracking`, `ShipmentStatus`, `Label::{Pdf, Url}`, `City`, `RateQuery`, `Rate`, `CodQuery::{DateRange, TrackingNumbers, Invoice}`, `CodRecord`, `Paisa` (integer paisa), `Error` (+ `kind()`, `is_retryable()`), `RetryPolicy`.
+- Bookings are never retried automatically; reads retry 429/5xx/network.
+- Courier-specific fields: `BookingRequest::extra(key, value)` overrides the request body.
+- Leopards and Trax need courier city ids in `Contact::city`; TCS and PostEx take city names.
+
+## Laravel Rust (`laravel` feature)
+- `pk_courier::laravel::PkCourierServiceProvider::new().poll_with(source)`; inject `Couriers`, `couriers.get(CourierKind::Tcs)`.
+- Event `ShipmentStatusChanged { courier, tracking_number, from, to, tracking }`; `poll(&couriers, &[(kind, tn)])`.
+- Env: PK_COURIER_ENV, PK_COURIER_SHIPPER_*, TCS_CLIENT_ID/SECRET/USERNAME/PASSWORD/ACCOUNT_NO/COST_CENTER, LEOPARDS_API_KEY/PASSWORD/ORIGIN_CITY, POSTEX_TOKEN/PICKUP_ADDRESS_CODE, TRAX_API_KEY/PICKUP_ADDRESS_ID, *_BASE_URL, PK_COURIER_POLL_MINUTES, PK_COURIER_FAKE.

@@ -1,0 +1,52 @@
+[package]
+name = "pk-courier"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+description = "Unofficial Pakistani courier client for Rust: TCS, Leopards, PostEx and Trax booking, tracking, labels, cities, rates, COD reports and cancellation behind one trait, with one status model, typed errors, a test fake and optional Laravel Rust integration."
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/amjadiqbal/pk-courier"
+documentation = "https://docs.rs/pk-courier"
+readme = "README.md"
+keywords = ["courier", "pakistan", "shipping", "tcs", "cod"]
+categories = ["api-bindings", "web-programming"]
+authors = ["Amjad Iqbal"]
+include = ["src/**/*", "tests/**/*", "docs/**/*", "README.md", "CHANGELOG.md", "llms.txt", "LICENSE-MIT", "LICENSE-APACHE"]
+
+[features]
+default = ["tcs", "leopards", "postex", "trax"]
+## TCS (OCI Connect ECOM API).
+tcs = ["http"]
+## Leopards Courier merchant API (beta).
+leopards = ["http"]
+## PostEx merchant API (beta).
+postex = ["http"]
+## Trax / Sonic API (beta).
+trax = ["http"]
+## Laravel Rust integration: service provider, status-change event, tracking poller.
+laravel = ["dep:laravel", "tcs", "leopards", "postex", "trax"]
+# internal: shared HTTP client
+http = ["dep:reqwest", "dep:tokio"]
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"], optional = true }
+tokio = { version = "1.38", default-features = false, features = ["time", "sync"], optional = true }
+laravel = { package = "laravel-rust", version = "0.5", default-features = false, optional = true }
+
+[dev-dependencies]
+tokio = { version = "1.38", features = ["macros", "rt-multi-thread", "time"] }
+wiremock = "0.6"
+
+[package.metadata.docs.rs]
+features = ["tcs", "leopards", "postex", "trax"]
+rustdoc-args = ["--cfg", "docsrs"]
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+
+[lints.clippy]
+float_arithmetic = "deny"
