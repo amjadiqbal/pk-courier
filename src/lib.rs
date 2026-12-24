@@ -36,7 +36,7 @@
 //!
 //! *Not affiliated with TCS, Leopards Courier, PostEx or Trax. Their names are
 //! used only to say which services this crate talks to.*
-#![cfg_attr(docsrs, feature(doc_auto_cfg))]
+#![cfg_attr(docsrs, feature(doc_cfg))]
 
 mod courier;
 mod error;
